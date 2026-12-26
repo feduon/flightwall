@@ -29,7 +29,6 @@
     grid-template-rows: 52px 1fr 78px;
     height: 100vh; padding: 12px 16px; gap: 12px;
   }
-  /* TOP BAR */
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
     background: var(--card); border: 1px solid var(--border);
@@ -41,7 +40,7 @@
     box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite;
   }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
-  .top-right { display: flex; align-items: center; gap: 12px; }
+  .top-right { display: flex; align-items: center; gap: 10px; }
   .pill {
     background: var(--card2); border: 1px solid var(--border);
     border-radius: 8px; padding: 5px 10px; font-size: 13px; color: var(--muted);
@@ -53,8 +52,6 @@
     border-radius: 8px; padding: 6px 11px; font-size: 15px; cursor: pointer;
   }
   .btn:active { background: var(--border); }
-
-  /* MAIN PANEL */
   .main {
     display: grid; grid-template-columns: 44% 1fr; gap: 14px; min-height: 0;
   }
@@ -78,7 +75,7 @@
     display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
   }
   .badge {
-    background: rgba(7,11,20,.82); backdrop-filter: blur(4px);
+    background: rgba(7,11,20,.82);
     border: 1px solid rgba(255,255,255,.15); padding: 5px 10px;
     border-radius: 8px; font-size: 13px; font-weight: 700; letter-spacing: .5px;
   }
@@ -96,8 +93,6 @@
   .ac-model { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ac-owner { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ac-icao { font-family: monospace; font-size: 13px; color: var(--accent); background: var(--card); padding: 4px 8px; border-radius: 6px; }
-
-  /* INFO SIDE */
   .info-col {
     display: grid; grid-template-rows: auto auto 1fr; gap: 12px; min-height: 0;
   }
@@ -114,8 +109,6 @@
   }
   .look-label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .8px; }
   .look-val { font-size: 24px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-
-  /* ROUTE */
   .route-card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 16px; padding: 14px 22px;
@@ -127,8 +120,6 @@
   .apt-right { text-align: right; }
   .route-mid { text-align: center; color: var(--accent); font-size: 26px; }
   .route-phase { font-size: 11px; text-transform: uppercase; color: var(--muted); margin-top: 4px; letter-spacing: .8px; }
-
-  /* METRICS GRID */
   .metrics {
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 10px;
   }
@@ -142,8 +133,6 @@
   .m-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
   .up { color: var(--green); }
   .down { color: var(--amber); }
-
-  /* BOTTOM STRIP */
   .strip {
     display: flex; gap: 10px; overflow-x: auto; align-items: stretch;
     scrollbar-width: none;
@@ -157,17 +146,14 @@
   .chip.active { border-color: var(--accent); background: #132542; }
   .chip-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; }
   .chip-bot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-  /* EMPTY STATE */
   .empty {
     grid-column: 1 / -1; background: var(--card); border: 1px solid var(--border);
     border-radius: 16px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center; gap: 10px;
+    align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px;
   }
   .empty-clock { font-size: 86px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
   .empty-sub { font-size: 20px; color: var(--muted); }
-
-  /* SETTINGS MODAL */
+  .empty-err { font-size: 13px; color: var(--amber); max-width: 720px; word-break: break-word; }
   .modal-bg {
     position: fixed; inset: 0; background: rgba(0,0,0,.78);
     display: none; align-items: center; justify-content: center; z-index: 99;
@@ -198,6 +184,7 @@
     </div>
     <div class="top-right">
       <span class="pill" id="countPill"><b>0</b> en zona</span>
+      <button class="btn" id="refreshBtn" title="Actualizar ahora">↻</button>
       <button class="btn" id="pauseBtn" title="Pausar rotación">⏸</button>
       <button class="btn" id="fsBtn" title="Pantalla completa">⛶</button>
       <button class="btn" id="cfgBtn" title="Ajustes">⚙</button>
@@ -209,6 +196,7 @@
     <div class="empty">
       <div class="empty-clock" id="emptyClock">--:--</div>
       <div class="empty-sub" id="emptyMsg">Escaneando espacio aéreo...</div>
+      <div class="empty-err" id="emptyErr"></div>
     </div>
   </div>
 
@@ -219,11 +207,11 @@
   <div class="modal">
     <h2>Configuración del Radar</h2>
     <div class="field">
-      <label>Latitud (ej. 40.4168)</label>
+      <label>Latitud (ej. 36.5450)</label>
       <input id="inLat" type="number" step="0.0001">
     </div>
     <div class="field">
-      <label>Longitud (ej. -3.7038)</label>
+      <label>Longitud (ej. -4.6404)</label>
       <input id="inLon" type="number" step="0.0001">
     </div>
     <div class="field">
@@ -247,8 +235,8 @@
 
 <script>
 const DEFAULT_CFG = {
-  lat: 40.4719,
-  lon: -3.5626,
+  lat: 36.5450,
+  lon: -4.6404,
   radiusNm: 15,
   favRegs: "",
   rotateSec: 15
@@ -259,6 +247,7 @@ let planes = [];
 let activeIdx = 0;
 let paused = false;
 let lastRotate = Date.now();
+let lastDiag = "";
 const enrichCache = new Map();
 const photoCache = new Map();
 
@@ -300,10 +289,36 @@ function compass(deg) {
   return dirs[Math.round(deg / 45) % 8];
 }
 
-async function fetchJson(url) {
-  const r = await fetch(url, { cache: "no-store" });
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
+function fetchWithTimeout(url, ms = 7000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { cache: "no-store", signal: ctrl.signal })
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .finally(() => clearTimeout(t));
+}
+
+async function fetchRadarPoint(lat, lon, rad) {
+  const providers = [
+    { name: "adsb.lol", url: `https://api.adsb.lol/v2/point/${lat}/${lon}/${rad}` },
+    { name: "adsb.fi", url: `https://opendata.adsb.fi/api/v2/lat/${lat}/lon/${lon}/dist/${rad}` },
+    { name: "airplanes.live", url: `https://api.airplanes.live/v2/point/${lat}/${lon}/${rad}` }
+  ];
+  const errors = [];
+  for (const p of providers) {
+    try {
+      const data = await fetchWithTimeout(p.url, 7000);
+      if (data && Array.isArray(data.ac)) {
+        return { data, provider: p.name, diag: "" };
+      }
+      errors.push(p.name + ": sin array ac");
+    } catch (e) {
+      errors.push(p.name + ": " + (e.message || e));
+    }
+  }
+  throw new Error(errors.join(" | "));
 }
 
 async function enrichPlane(p) {
@@ -314,7 +329,7 @@ async function enrichPlane(p) {
     enrichCache.set(key, (async () => {
       try {
         const q = cs ? `?callsign=${encodeURIComponent(cs)}` : "";
-        const data = await fetchJson(`https://api.adsbdb.com/v0/aircraft/${encodeURIComponent(hex)}${q}`);
+        const data = await fetchWithTimeout(`https://api.adsbdb.com/v0/aircraft/${encodeURIComponent(hex)}${q}`, 6000);
         const resp = data && data.response ? data.response : {};
         return {
           aircraft: (typeof resp.aircraft === "object" && resp.aircraft) ? resp.aircraft : null,
@@ -329,9 +344,9 @@ async function enrichPlane(p) {
   if (!photoCache.has(hex)) {
     photoCache.set(hex, (async () => {
       try {
-        let data = await fetchJson(`https://api.planespotters.net/pub/photos/hex/${encodeURIComponent(hex)}`);
+        let data = await fetchWithTimeout(`https://api.planespotters.net/pub/photos/hex/${encodeURIComponent(hex)}`, 6000);
         if ((!data.photos || !data.photos.length) && p.r) {
-          data = await fetchJson(`https://api.planespotters.net/pub/photos/reg/${encodeURIComponent(p.r.trim())}`);
+          data = await fetchWithTimeout(`https://api.planespotters.net/pub/photos/reg/${encodeURIComponent(p.r.trim())}`, 6000);
         }
         if (data.photos && data.photos.length) {
           const ph = data.photos[0];
@@ -353,24 +368,21 @@ async function enrichPlane(p) {
 async function pollRadar() {
   const dot = document.getElementById("statusDot");
   try {
-    const reqs = [
-      fetchJson(`https://api.adsb.lol/v2/point/${cfg.lat}/${cfg.lon}/${cfg.radiusNm}`)
-    ];
-    const favList = (cfg.favRegs || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
-    if (favList.length) {
-      reqs.push(fetchJson(`https://api.adsb.lol/v2/reg/${encodeURIComponent(favList.join(","))}`).catch(() => ({ ac: [] })));
-    }
-
-    const results = await Promise.all(reqs);
+    const mainRes = await fetchRadarPoint(cfg.lat, cfg.lon, cfg.radiusNm);
     const byHex = new Map();
 
-    for (const a of (results[0].ac || [])) {
+    for (const a of (mainRes.data.ac || [])) {
       if (a.hex) byHex.set(a.hex.toUpperCase(), Object.assign({}, a, { _fav: false }));
     }
-    if (results[1] && results[1].ac) {
-      for (const a of results[1].ac) {
-        if (a.hex) byHex.set(a.hex.toUpperCase(), Object.assign({}, a, { _fav: true }));
-      }
+
+    const favList = (cfg.favRegs || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (favList.length) {
+      try {
+        const favData = await fetchWithTimeout(`https://api.adsb.lol/v2/reg/${encodeURIComponent(favList.join(","))}`, 6000);
+        for (const a of (favData.ac || [])) {
+          if (a.hex) byHex.set(a.hex.toUpperCase(), Object.assign({}, a, { _fav: true }));
+        }
+      } catch {}
     }
 
     const list = Array.from(byHex.values()).map(a => {
@@ -380,11 +392,11 @@ async function pollRadar() {
       return a;
     });
 
-    // Favoritos primero, luego por cercanía
     list.sort((a, b) => (b._fav - a._fav) || (a._distKm - b._distKm));
 
     const prevHex = planes[activeIdx] ? planes[activeIdx].hex : null;
     planes = list;
+    lastDiag = "";
 
     if (planes.length) {
       const sameIdx = prevHex ? planes.findIndex(x => x.hex === prevHex) : -1;
@@ -404,14 +416,19 @@ async function pollRadar() {
     dot.style.background = "var(--green)";
     dot.style.boxShadow = "0 0 10px var(--green)";
     document.getElementById("radarInfo").innerHTML =
-      `Radio <b>${cfg.radiusNm} nm</b> (${Math.round(cfg.radiusNm * 1.852)} km)`;
+      `Radio <b>${cfg.radiusNm} nm</b> · ${mainRes.provider}`;
     document.getElementById("countPill").innerHTML = `<b>${planes.length}</b> en zona`;
 
     await render();
   } catch (err) {
+    lastDiag = String(err && err.message ? err.message : err);
     dot.style.background = "var(--red)";
     dot.style.boxShadow = "0 0 10px var(--red)";
     document.getElementById("radarInfo").textContent = "Sin conexión al radar";
+    if (!planes.length) {
+      const ee = document.getElementById("emptyErr");
+      if (ee) ee.textContent = lastDiag;
+    }
   }
 }
 
@@ -425,6 +442,7 @@ async function render() {
       <div class="empty">
         <div class="empty-clock" id="emptyClock">${document.getElementById("clock").textContent.slice(0,5)}</div>
         <div class="empty-sub">Cielo despejado en un radio de ${cfg.radiusNm} nm · Escaneando...</div>
+        <div class="empty-err" id="emptyErr">${lastDiag}</div>
       </div>`;
     return;
   }
@@ -585,12 +603,11 @@ async function render() {
   });
 }
 
-// Botones de control
+document.getElementById("refreshBtn").onclick = () => pollRadar();
 document.getElementById("pauseBtn").onclick = (e) => {
   paused = !paused;
   e.target.textContent = paused ? "▶" : "⏸";
 };
-
 document.getElementById("fsBtn").onclick = () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
   else document.exitFullscreen().catch(()=>{});
